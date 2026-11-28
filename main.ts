@@ -18,6 +18,14 @@ const outPath = join(outDir, "entry.txt");
 
 const line = readFileSync(entryPath, "utf8").trim();
 
+// The competition takes exactly one line of 1 to 240 characters. A file
+// that hides a second line (or a stray carriage return) would write a
+// multi-line artifact the judge never asked for, so fail loudly instead
+// of silently copying it through.
+if (line.includes("\n") || line.includes("\r")) {
+  throw new Error("entry must be a single line, got multiple lines");
+}
+
 if (line.length < 1 || line.length > 240) {
   throw new Error(`entry must be 1-240 characters, got ${line.length}`);
 }
